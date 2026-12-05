@@ -1,18 +1,15 @@
+from plant_types import PLANT_TYPES
 class Plant:
-    default_stage_multiplier = {
-        1: 1,
-        2: 1.5,
-        3: 2,
-        4: 2.5,
-        5: 3
-    }
-    def __init__(self, species,growth_stage,production_rate, stage_multiplier=None):
+    def __init__(self, species,growth_stage):
         self.species = species
         self.growth_stage = growth_stage
-        self.production_rate = production_rate
-        self.stage_multiplier = stage_multiplier
-        if stage_multiplier is None:
-            self.stage_multiplier = self.default_stage_multiplier
+        plant_info = PLANT_TYPES.get(species, {})
+
+        if not plant_info:
+            raise ValueError(f"Invalid plant species: {species}")
+        
+        self.production_rate = plant_info["production_rate"]
+        self.stage_multiplier = plant_info["stage_multipliers"]
 
     def produce(self, time):
         multiplier = self.stage_multiplier[self.growth_stage]
