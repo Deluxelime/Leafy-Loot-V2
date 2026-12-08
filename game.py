@@ -25,3 +25,7 @@ class Game:
         self.elapsed_time += time
         leaves_collected = self._collect_leaves(time)
         return leaves_collected
+
+    def shake_tree(self, amount=1):
+        self.economy.add_leaves(amount)
+        return amount  # Return the number of leaves collected from shaking the tree
