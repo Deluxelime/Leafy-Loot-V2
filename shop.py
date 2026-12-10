@@ -1,15 +1,13 @@
 from plant import Plant
+from plant_types import PLANT_TYPES
 class Shop:
     def __init__(self, economy):
         self.economy = economy
-        catalog = {
-            "Maple": 5,
-            "Oak": 10,
-        }
-        self.catalog = catalog # Store the catalog as an instance attribute
 
     def get_price(self, species):
-        return self.catalog.get(species, None) # Returns the price of the specified plant species from the catalog
+        if species not in PLANT_TYPES:
+            return None
+        return PLANT_TYPES[species]["price"] # Returns the price of the specified plant species from the catalog
 
     def purchase_plant(self, species):
         price = self.get_price(species)
