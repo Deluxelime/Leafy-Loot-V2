@@ -78,7 +78,7 @@ class Upgrades:
         price = self.get_price(upgrade)
 
         # Reject invalid upgrades and prevent duplicate purchases.
-        if price is None:
+        if price is False:
             raise ValueError("Invalid or already purchased upgrade.")
 
         # Deduct leaves and record ownership only if payment succeeds.

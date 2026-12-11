@@ -234,10 +234,12 @@ while running:
                 # Switch to the Trees tab.
                 if trees_tab_rect.collidepoint(event.pos):
                     shop_tab = "trees"
+                    shop_scroll = 0
 
                 # Switch to the Upgrades tab.
                 elif upgrades_tab_rect.collidepoint(event.pos):
                     shop_tab = "upgrades"
+                    shop_scroll = 0
 
                 # Only allow plant purchases while viewing the Trees tab.
                 elif shop_tab == "trees":
@@ -275,7 +277,6 @@ while running:
                                 # Stop checking buttons after finding the clicked upgrade.
                                 break
 
-
                 # Allow the player to shake the garden tree for leaves.
                 if tree_rect.collidepoint(event.pos) or (
                     pygame.Vector2(event.pos)
@@ -287,12 +288,22 @@ while running:
 
         # Scroll vertically through the shop while respecting its boundaries.
         if event.type == pygame.MOUSEWHEEL:
-            shop_scroll -= event.y * 30
+                    # Use the number of items in the active shop tab.
+            if shop_tab == "trees":
+                item_count = len(PLANT_TYPES)
+            else:
+                item_count = len(UPGRADE_TYPES)
 
-            if shop_scroll < 0:
-                shop_scroll = 0
-            elif shop_scroll > max_scroll:
-                shop_scroll = max_scroll
+            # Calculate the maximum allowed scroll distance.
+            total_height = (
+                item_count * (shop_item_height + shop_item_gap)
+                - shop_item_gap
+            )
+            max_scroll = max(0, total_height - shop_view_rect.height)
+
+            # Keep scrolling within the valid range.
+            shop_scroll -= event.y * 30
+            shop_scroll = max(0, min(shop_scroll, max_scroll))
 
     # --------------------------------------------------
     # DRAW BACKGROUND AND GARDEN

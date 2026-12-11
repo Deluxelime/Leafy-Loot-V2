@@ -11,6 +11,7 @@ from economy import Economy
 from shop import Shop
 from game import Game
 from plant_types import PLANT_TYPES
+from upgrades import Upgrades, UPGRADE_TYPES
 
 
 # --------------------------------------------------
@@ -27,11 +28,11 @@ class TestPlant(unittest.TestCase):
 
     def test_oak_base_production(self):
         oak = Plant("Oak", 1)
-        self.assertEqual(oak.produce(5), 10)
+        self.assertEqual(oak.produce(5), 75)
 
     def test_growth_stage_multiplier(self):
         maple = Plant("Maple", 2)
-        self.assertAlmostEqual(maple.produce(5), 7.5)
+        self.assertAlmostEqual(maple.produce(5), 5.25)
 
     def test_grow_multiple_stages(self):
         maple = Plant("Maple", 1)
@@ -63,7 +64,7 @@ class TestGarden(unittest.TestCase):
         garden.add_plant(Plant("Maple", 1))
         garden.add_plant(Plant("Oak", 1))
         self.assertEqual(len(garden.plants), 2)
-        self.assertEqual(garden.total_production(5), 15)
+        self.assertEqual(garden.total_production(5), 80)
 
     def test_empty_garden_produces_nothing(self):
         garden = Garden()
@@ -77,7 +78,7 @@ class TestGarden(unittest.TestCase):
         garden.add_plant(oak)
         garden.remove_plant(maple)
         self.assertEqual(len(garden.plants), 1)
-        self.assertEqual(garden.total_production(5), 10)
+        self.assertEqual(garden.total_production(5), 75)
 
 
 # --------------------------------------------------
@@ -122,7 +123,7 @@ class TestShop(unittest.TestCase):
     def test_prices(self):
         shop = Shop(Economy(10))
         self.assertEqual(shop.get_price("Maple"), 5)
-        self.assertEqual(shop.get_price("Oak"), 10)
+        self.assertEqual(shop.get_price("Oak"), 100)
 
     def test_purchase_deducts_balance(self):
         economy = Economy(10)
@@ -145,10 +146,19 @@ class TestShop(unittest.TestCase):
             shop.purchase_plant("NotAPlant")
 
     def test_price_increase(self):
-        economy = Economy(20)
+        # Begin with enough leaves to purchase one Oak.
+        economy = Economy(100)
         shop = Shop(economy)
+
+        # The first Oak costs 100 leaves and should succeed.
         self.assertIsInstance(shop.purchase_plant("Oak"), Plant)
+
+        # The next Oak costs 125 leaves after the 25% increase.
+        self.assertEqual(shop.get_price("Oak"), 125)
+
+        # The balance is now zero, so a second purchase must fail.
         self.assertIsNone(shop.purchase_plant("Oak"))
+
 
 
 # --------------------------------------------------
@@ -163,7 +173,8 @@ class TestGame(unittest.TestCase):
         economy = Economy(10)
         shop = Shop(economy)
         garden = Garden()
-        self.game = Game(economy, shop, garden)
+        upgrades = Upgrades(economy)
+        self.game = Game(economy, shop, garden, upgrades)
 
     def test_buy_plant_adds_to_garden(self):
         self.assertTrue(self.game.buy_plant("Maple"))
@@ -171,8 +182,13 @@ class TestGame(unittest.TestCase):
         self.assertEqual(self.game.economy.balance, 5)
 
     def test_buy_plant_insufficient_funds(self):
-        self.assertTrue(self.game.buy_plant("Oak"))
+        # Maple costs 5 leaves, so the first purchase succeeds.
+        self.assertTrue(self.game.buy_plant("Maple"))
+
+        # Only 5 leaves remain, so Oak (100 leaves) is unaffordable.
         self.assertFalse(self.game.buy_plant("Oak"))
+
+        # Only Maple should have been added to the garden.
         self.assertEqual(len(self.game.garden.plants), 1)
 
     def test_shake_tree(self):
