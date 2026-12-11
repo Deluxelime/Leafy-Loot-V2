@@ -13,7 +13,14 @@ from game import Game
 from plant_types import PLANT_TYPES
 
 
+# --------------------------------------------------
+# PLANT TESTS
+# Tests leaf production, growth multipliers,
+# growth progression, and maximum growth stage.
+# --------------------------------------------------
+
 class TestPlant(unittest.TestCase):
+    # Existing Plant tests
     def test_maple_base_production(self):
         maple = Plant("Maple", 1)
         self.assertEqual(maple.produce(5), 5)
@@ -42,7 +49,15 @@ class TestPlant(unittest.TestCase):
         oak.grow(20)
         self.assertEqual(oak.growth_stage, 5)
 
+
+# --------------------------------------------------
+# GARDEN TESTS
+# Tests adding, removing, and calculating
+# production across multiple plants.
+# --------------------------------------------------
+
 class TestGarden(unittest.TestCase):
+    # Existing Garden tests
     def test_add_and_total_production(self):
         garden = Garden()
         garden.add_plant(Plant("Maple", 1))
@@ -65,7 +80,15 @@ class TestGarden(unittest.TestCase):
         self.assertEqual(garden.total_production(5), 10)
 
 
+# --------------------------------------------------
+# ECONOMY TESTS
+# Tests leaf transactions, affordability,
+# and protection against overspending.
+# --------------------------------------------------
+
 class TestEconomy(unittest.TestCase):
+    # Existing Economy tests
+
     def test_add_leaves(self):
         economy = Economy(10)
         economy.add_leaves(15)
@@ -87,7 +110,15 @@ class TestEconomy(unittest.TestCase):
         self.assertFalse(economy.can_afford(11))
 
 
+# --------------------------------------------------
+# SHOP TESTS
+# Tests plant prices, successful purchases,
+# insufficient funds, and price increases.
+# --------------------------------------------------
+
 class TestShop(unittest.TestCase):
+    # Existing Shop tests
+
     def test_prices(self):
         shop = Shop(Economy(10))
         self.assertEqual(shop.get_price("Maple"), 5)
@@ -113,8 +144,21 @@ class TestShop(unittest.TestCase):
         with self.assertRaises(ValueError):
             shop.purchase_plant("NotAPlant")
 
+    def test_price_increase(self):
+        economy = Economy(20)
+        shop = Shop(economy)
+        self.assertIsInstance(shop.purchase_plant("Oak"), Plant)
+        self.assertIsNone(shop.purchase_plant("Oak"))
+
+
+# --------------------------------------------------
+# GAME TESTS
+# Tests purchasing, manual harvesting,
+# elapsed time, seasonal changes, and plant growth.
+# --------------------------------------------------
 
 class TestGame(unittest.TestCase):
+    # Existing Game tests
     def setUp(self):
         economy = Economy(10)
         shop = Shop(economy)
